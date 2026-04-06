@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>The Fortune of the Absurd</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 0 15px 40px;
+
+    background:
+        radial-gradient(circle at 50% 20%, rgba(80,0,120,0.25), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(0,80,120,0.15), transparent 60%),
+        radial-gradient(circle at 20% 70%, rgba(120,0,40,0.15), transparent 60%),
+        #0b0b0f;
+
+    background-attachment: fixed;
+    animation: voidPulse 20s ease-in-out infinite;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+        radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.75) 100%);
+    z-index:0;
+}
+
+body > *{
+    position: relative;
+    z-index: 1;
+}
+
+h1{
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+.subtitle{
+    color: #bbb;
+    font-size: 14px;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+button{
+    padding: 12px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background: #2a2a2a;
+    color: white;
+}
+
+button:hover{
+    background: #3a3a3a;
+}
+
+#spread{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-top:40px;
+    flex-wrap:wrap;
+    min-height:320px;
+}
+
+.card{
+    width:180px;
+    opacity:0;
+    transform:translateY(20px) scale(0.96);
+    animation:cardAppear 0.6s ease forwards;
+}
+
+.card-inner{
+    position:relative;
+    width:100%;
+    height:270px;
+}
+
+.card-face{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.card-face img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    border-radius:12px;
+    border:2px solid white;
+    background:#1e1e1e;
+    box-sizing:border-box;
+    box-shadow:0 0 18px rgba(255,255,255,0.08);
+}
+
+.card-back{
+    opacity:1;
+    animation:fadeBackOut 0.9s ease forwards;
+}
+
+.card-front{
+    opacity:0;
+    animation:fadeFrontIn 0.9s ease forwards;
+}
+
+.name{
+    margin-top:8px;
+    font-weight:bold;
+    opacity:0;
+    animation:textReveal 0.5s ease forwards;
+}
+
+.meaning{
+    font-size:14px;
+    color:#ccc;
+    margin-top:6px;
+    opacity:0;
+    animation:textReveal 0.5s ease forwards;
+}
+
+#fortuneDisplay{
+    max-width: 700px;
+    margin: 30px auto;
+    text-align: center;
+    font-size: 20px;
+    color: #fffa90;
+    font-style: italic;
+    border-top: 1px solid #555;
+    padding-top: 15px;
+    min-height: 60px;
+}
+
+footer{
+    margin-top: 60px;
+    padding-top: 22px;
+    border-top: 1px solid #333;
+    text-align: center;
+}
+
+.footer-line{
+    font-size: 12px;
+    color: #7d7d7d;
+    font-style: italic;
+    margin-bottom: 6px;
+}
+
+.footer-warning{
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9a9a9a;
+    margin-bottom: 8px;
+}
+
+.footer-copy{
+    font-size: 13px;
+    color: #666;
+}
+
+@keyframes fadeBackOut{
+    from{
+        opacity:1;
+        transform:scale(1);
+    }
+    to{
+        opacity:0;
+        transform:scale(1.03);
+    }
+}
+
+@keyframes fadeFrontIn{
+    from{
+        opacity:0;
+        transform:scale(0.98);
+    }
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+@keyframes cardAppear{
+    from{
+        opacity:0;
+        transform:translateY(20px) scale(0.96);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+@keyframes textReveal{
+    from{
+        opacity:0;
+        transform:translateY(8px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes voidPulse{
+    0%{
+        background-position: 50% 20%, 80% 80%, 20% 70%;
+    }
+    50%{
+        background-position: 52% 22%, 78% 78%, 22% 68%;
+    }
+    100%{
+        background-position: 50% 20%, 80% 80%, 20% 70%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>The Fortune Teller</h1>
+<div class="subtitle">For entertainment purposes only.</div>
+
+<button onclick="drawSpread('single')">How It Ends</button>
+<button onclick="drawSpread('three')">Choose Three</button>
+<button onclick="drawAgain()">Draw Again</button>
+<button onclick="resetReading()">Reset</button>
+
+<div id="spread"></div>
+<div id="fortuneDisplay">Press a button and tempt fate.</div>
+
+<footer>
+    <div class="footer-line">All art is derivative.</div>
+    <div class="footer-warning">Everything on this page, including this sentence, is false.</div>
+    <div class="footer-copy">© 2026 The Fortune of the Absurd</div>
+</footer>
+
+<script>
+const reversalsEnabled = false;
+const imageFallback = "cards/placeholder.png";
+const cardBackImage = "cards/card_back.png";
+
+let lastSpreadType = null;
+let isDrawing = false;
+let fortuneTimer = null;
+
+const deck = [
+
+/* MAJOR ARCANA */
+{name:"The Fool",img:"cards/fool.png",up:"New beginnings, innocence",rev:"Recklessness, naivety"},
+{name:"The Magician",img:"cards/magician.png",up:"Skill, manifestation",rev:"Manipulation"},
+{name:"The High Priestess",img:"cards/high_priestess.png",up:"Intuition, mystery",rev:"Hidden motives"},
+{name:"The Empress",img:"cards/empress.png",up:"Nurturing, abundance",rev:"Dependence"},
+{name:"The Emperor",img:"cards/emperor.png",up:"Authority, structure",rev:"Control issues"},
+{name:"The Hierophant",img:"cards/hierophant.png",up:"Tradition, wisdom",rev:"Rebellion"},
+{name:"The Lovers",img:"cards/lovers.png",up:"Union, connection",rev:"Disharmony"},
+{name:"The Chariot",img:"cards/chariot.png",up:"Determination, victory",rev:"Loss of control"},
+{name:"Strength",img:"cards/strength.png",up:"Courage, patience",rev:"Self doubt"},
+{name:"The Hermit",img:"cards/hermit.png",up:"Reflection, solitude",rev:"Isolation"},
+{name:"Wheel of Fortune",img:"cards/wheel_of_fortune.png",up:"Change, destiny",rev:"Bad luck"},
+{name:"Justice",img:"cards/justice.png",up:"Fairness, truth",rev:"Bias"},
+{name:"The Hanged Man",img:"cards/hanged_man.png",up:"Perspective, sacrifice",rev:"Delay"},
+{name:"Death",img:"cards/death.png",up:"Transformation",rev:"Resistance to change"},
+{name:"Temperance",img:"cards/temperance.png",up:"Balance",rev:"Excess"},
+{name:"The Devil",img:"cards/devil.png",up:"Temptation, bondage",rev:"Freedom"},
+{name:"The Tower",img:"cards/tower.png",up:"Sudden upheaval",rev:"Avoided disaster"},
+{name:"The Star",img:"cards/star.png",up:"Hope, renewal",rev:"Loss of faith"},
+{name:"The Moon",img:"cards/moon.png",up:"Illusion, intuition",rev:"Clarity"},
+{name:"The Sun",img:"cards/sun.png",up:"Joy, success",rev:"Temporary sadness"},
+{name:"Judgement",img:"cards/judgement.png",up:"Awakening",rev:"Self doubt"},
+{name:"The World",img:"cards/world.png",up:"Completion",rev:"Lack of closure"},
+
+/* CUPS */
+{name:"Ace of Cups",img:"cards/ace_of_cups.png",up:"New love",rev:"Emotional loss"},
+{name:"2 of Cups",img:"cards/2_of_cups.png",up:"Partnership",rev:"Separation"},
+{name:"3 of Cups",img:"cards/3_of_cups.png",up:"Celebration",rev:"Overindulgence"},
+{name:"4 of Cups",img:"cards/4_of_cups.png",up:"Meditation",rev:"New awareness"},
+{name:"5 of Cups",img:"cards/5_of_cups.png",up:"Loss",rev:"Moving on"},
+{name:"6 of Cups",img:"cards/6_of_cups.png",up:"Nostalgia",rev:"Living in past"},
+{name:"7 of Cups",img:"cards/7_of_cups.png",up:"Choices",rev:"Clarity"},
+{name:"8 of Cups",img:"cards/8_of_cups.png",up:"Walking away",rev:"Fear of change"},
+{name:"9 of Cups",img:"cards/9_of_cups.png",up:"Contentment",rev:"Greed"},
+{name:"10 of Cups",img:"cards/10_of_cups.png",up:"Harmony",rev:"Broken family"},
+{name:"Page of Cups",img:"cards/page_of_cups.png",up:"Creative message",rev:"Emotional immaturity"},
+{name:"Knight of Cups",img:"cards/knight_of_cups.png",up:"Romance",rev:"Moodiness"},
+{name:"Queen of Cups",img:"cards/queen_of_cups.png",up:"Compassion",rev:"Emotional insecurity"},
+{name:"King of Cups",img:"cards/king_of_cups.png",up:"Emotional balance",rev:"Manipulation"},
+
+/* SWORDS */
+{name:"Ace of Swords",img:"cards/ace_of_swords.png",up:"Truth",rev:"Confusion"},
+{name:"2 of Swords",img:"cards/2_of_swords.png",up:"Difficult choice",rev:"Indecision"},
+{name:"3 of Swords",img:"cards/3_of_swords.png",up:"Heartbreak",rev:"Healing"},
+{name:"4 of Swords",img:"cards/4_of_swords.png",up:"Rest",rev:"Burnout"},
+{name:"5 of Swords",img:"cards/5_of_swords.png",up:"Conflict",rev:"Resolution"},
+{name:"6 of Swords",img:"cards/6_of_swords.png",up:"Transition",rev:"Emotional baggage"},
+{name:"7 of Swords",img:"cards/7_of_swords.png",up:"Deception",rev:"Confession"},
+{name:"8 of Swords",img:"cards/8_of_swords.png",up:"Restriction",rev:"Freedom"},
+{name:"9 of Swords",img:"cards/9_of_swords.png",up:"Anxiety",rev:"Hope"},
+{name:"10 of Swords",img:"cards/10_of_swords.png",up:"Endings",rev:"Recovery"},
+{name:"Page of Swords",img:"cards/page_of_swords.png",up:"Curiosity",rev:"Gossip"},
+{name:"Knight of Swords",img:"cards/knight_of_swords.png",up:"Ambition",rev:"Recklessness"},
+{name:"Queen of Swords",img:"cards/queen_of_swords.png",up:"Independence",rev:"Bitterness"},
+{name:"King of Swords",img:"cards/king_of_swords.png",up:"Authority",rev:"Coldness"},
+
+/* WANDS */
+{name:"Ace of Wands",img:"cards/ace_of_wands.png",up:"Inspiration",rev:"Delays"},
+{name:"2 of Wands",img:"cards/2_of_wands.png",up:"Planning",rev:"Fear of change"},
+{name:"3 of Wands",img:"cards/3_of_wands.png",up:"Expansion",rev:"Setbacks"},
+{name:"4 of Wands",img:"cards/4_of_wands.png",up:"Celebration",rev:"Instability"},
+{name:"5 of Wands",img:"cards/5_of_wands.png",up:"Competition",rev:"Avoiding conflict"},
+{name:"6 of Wands",img:"cards/6_of_wands.png",up:"Victory",rev:"Ego"},
+{name:"7 of Wands",img:"cards/7_of_wands.png",up:"Defense",rev:"Giving up"},
+{name:"8 of Wands",img:"cards/8_of_wands.png",up:"Rapid action",rev:"Delays"},
+{name:"9 of Wands",img:"cards/9_of_wands.png",up:"Persistence",rev:"Exhaustion"},
+{name:"10 of Wands",img:"cards/10_of_wands.png",up:"Burden",rev:"Delegation"},
+{name:"Page of Wands",img:"cards/page_of_wands.png",up:"Discovery",rev:"Lack of direction"},
+{name:"Knight of Wands",img:"cards/knight_of_wands.png",up:"Energy",rev:"Impulsiveness"},
+{name:"Queen of Wands",img:"cards/queen_of_wands.png",up:"Confidence",rev:"Jealousy"},
+{name:"King of Wands",img:"cards/king_of_wands.png",up:"Leadership",rev:"Impulsiveness"},
+
+/* PENTACLES */
+{name:"Ace of Pentacles",img:"cards/ace_of_pentacles.png",up:"Opportunity",rev:"Missed chance"},
+{name:"2 of Pentacles",img:"cards/2_of_pentacles.png",up:"Balance",rev:"Overcommitment"},
+{name:"3 of Pentacles",img:"cards/3_of_pentacles.png",up:"Teamwork",rev:"Poor planning"},
+{name:"4 of Pentacles",img:"cards/4_of_pentacles.png",up:"Security",rev:"Greed"},
+{name:"5 of Pentacles",img:"cards/5_of_pentacles.png",up:"Hardship",rev:"Recovery"},
+{name:"6 of Pentacles",img:"cards/6_of_pentacles.png",up:"Generosity",rev:"Debt"},
+{name:"7 of Pentacles",img:"cards/7_of_pentacles.png",up:"Patience",rev:"Frustration"},
+{name:"8 of Pentacles",img:"cards/8_of_pentacles.png",up:"Skill building",rev:"Perfectionism"},
+{name:"9 of Pentacles",img:"cards/9_of_pentacles.png",up:"Independence",rev:"Overindulgence"},
+{name:"10 of Pentacles",img:"cards/10_of_pentacles.png",up:"Legacy",rev:"Family conflict"},
+{name:"Page of Pentacles",img:"cards/page_of_pentacles.png",up:"Opportunity",rev:"Distraction"},
+{name:"Knight of Pentacles",img:"cards/knight_of_pentacles.png",up:"Hard work",rev:"Stagnation"},
+{name:"Queen of Pentacles",img:"cards/queen_of_pentacles.png",up:"Practicality",rev:"Self neglect"},
+{name:"King of Pentacles",img:"cards/king_of_pentacles.png",up:"Success",rev:"Greed"}
+];
+
+const Deathnote = [
+    "impaled on a swordfish",
+    "pushed off a cliff",
+    "eaten by bears",
+    "hit by a falling coconut",
+    "stabbed with an umbrella",
+    "hit by a golf ball",
+    "drowned by beer",
+    "decapitated",
+    "accosted by Chuck Norris",
+    "expunged from the record",
+    "taken out mysteriously",
+	"submerged in mysterious glowing punch",
+    "engulfed in suspiciously warm lemonade",
+    "inundated by overly thick hot chocolate",
+    "flooded with questionably fizzy apple juice",
+    "swamped by lukewarm victory tea",
+    "immersed in off-brand cola syrup",
+    "soaked in whispering herbal tea",
+    "overrun by a slightly chunky smoothie",
+    "consumed by melted ice cream soup",
+    "engulfed in glitter-infused fruit punch",
+    "overwhelmed by foggy iced coffee",
+    "inundated by cinnamon-heavy cider sludge",
+    "flooded with banana milk with pulp (why?)",
+    "swamped by cloudy mystery broth",
+    "drowned in over-sweetened bubble tea",
+    "immersed in tea that smells like regret",
+    "soaked in diet soda that tastes wrong",
+    "overrun by honey-thick nectar goo",
+    "consumed by fizzy orange foam drink",
+    "submerged in peppermint swamp tea",
+    "engulfed in vanilla extract",
+    "overwhelmed by diluted ketchup water",
+    "inundated by left-out party punch",
+    "drowned in carbonated yogurt drink",
+    "immersed in butter-flavored soda",
+    "soaked in warm coconut milk surprise",
+    "overrun by fermented fruit fizz",
+    "consumed by grape juice that bites back",
+    "submerged in tea brewed far too long",
+    "engulfed in soup that forgot its purpose",
+    "overwhelmed by mystery vending machine juice",
+    "inundated by artificial cherry overload",
+    "flooded with slushy that never froze",
+    "swamped by flat energy drink sadness",
+    "drowned in opaque citrus liquid",
+    "immersed in milk that’s thinking about it",
+    "soaked in thickened lemonade paste",
+    "overrun by coffee with too many intentions",
+    "consumed by strawberry syrup spill",
+    "submerged in vaguely tropical liquid",
+    "engulfed in overripe fruit runoff",
+    "overwhelmed by candy-flavored hydration gel",
+    "inundated by liquid sugar chaos",
+    "flooded with experimental smoothie prototype",
+	"bestowed by a curse of deadly pimples",
+	"crushed by a cart full of mossy bowling balls",
+	"crushed by a wet mattress",
+	"ejected from a collapsing helicopter",
+	"struck by lightning mid-step",
+	"crushed under a falling boulder",
+	"trapped under a burning building",
+	"mauled by badgers",
+	"impaled on a sharp flagpole",
+	"dropped into an active volcano",
+	"caught in an explosion",
+	"buried alive in a landslide",
+	"hit by a runaway train",
+	"electrocuted by exposed wiring",
+	"crushed in an industrial machine",
+	"thrown from a moving vehicle",
+	"caught in a building collapse",
+	"struck by falling debris",
+	"caught in a wildfire",
+	"torn apart in a violent storm",
+	"hit by a falling oak tree",
+	"caught in an frozen avalanche",
+	"crushed by an elevator failure",
+	"run over by heavy machinery",
+	"trapped in a cave-in",
+	"hit by a collapsing scaffold",
+	"caught in a gas explosion",
+	"shredded by malfunctioning equipment",
+	"thrown into jagged rocks",
+	"caught in a collapsing bridge",
+	"crushed between moving walls",
+	"struck by a falling aircraft",
+	"caught in a high-speed collision",
+	"hit by flying shrapnel",
+	"dragged under moving gears",
+	"crushed by a tipping vehicle",
+	"caught in a violent riot",
+	"struck by a collapsing crane",
+	"crushed by shifting cargo",
+	"caught in a chain-reaction crash",
+	"struck by a meteor fragment",
+	"caught in a collapsing tunnel",
+	"run down in a stampede",
+	"crushed by a falling wall",
+	"caught in a violent structural failure",
+	"hit by a swinging wrecking ball",
+	"torn apart by extreme wind forces",
+	"caught in a catastrophic derailment",
+	"crushed by a a rusty forklift thst remembers the good 'ole days",
+	"trapped in a rapidly spreading fire"
+];
+
+const Activity = [
+    "reading",
+    "cooking tofu",
+    "harassing kittens",
+    "punching clowns",
+    "doing karate",
+    "hanging a picture",
+    "eating tacos",
+    "feeding unicorns",
+    "holding a dildo",
+    "brewing coffee",
+    "microwaving soup",
+	"bewailing the death of childhood dreams",
+	"defacing a guitar",
+	"annointing a puppy",
+	"packing a suitcase",
+	"weighing croutons",
+	"walking a wolverine",
+	"Running a marathon",
+	"walking the dog",
+	"jumping over a fence",
+	"swimming in the ocean",
+	"climbing a mountain",
+	"hiking a forest trail",
+	"dancing at a party",
+	"singing a ditty",
+	"writing a letter",
+	"reading a novel",
+	"painting a landscape",
+	"drawing a portrait",
+	"sketching a design",
+	"cooking dinner",
+	"baking a cake",
+	"grilling burgers",
+"frying eggs",
+"boiling water",
+"roasting vegetables",
+"mixing ingredients",
+"stirring a pot",
+"chopping onions",
+"slicing bread",
+"peeling potatoes",
+"cleaning the kitchen",
+"washing the dog",
+"scrubbing the floor",
+"dusting shelves",
+"vacuuming the store",
+"mopping the bathtub",
+"sweeping the porch",
+"organizing a closet",
+"sorting papers",
+"folding laundry",
+"ironing a Superman costume",
+"sewing a button on a shirt",
+"knitting a scarf",
+"crocheting a blanket",
+"building a table",
+"hammering nails",
+"drilling a hole",
+"fixing a leak",
+"repairing a bike",
+"painting a wall",
+"decorating a room",
+"designing a website",
+"coding an app",
+"programming a youtube script",
+"debugging a closet",
+"testing the limits",
+"uploading a file",
+"downloading a picture of Your Mom",
+"browsing the internet",
+"scrolling through posts",
+"clicking a button",
+"typing a message",
+"printing a document",
+"copying text",
+"pasting content",
+"editing a photo",
+"filming a scene",
+"recording audio",
+"streaming a game",
+"broadcasting a show",
+"acting in a play",
+"directing a film",
+"producing a video",
+"photographing wildlife",
+"posing for a picture",
+"modeling clothes",
+"traveling abroad",
+"driving a car",
+"flying a plane",
+"sailing a boat",
+"rowing a canoe",
+"kayaking a river",
+"surfing a wave",
+"skiing down a slope",
+"snowboarding a hill",
+"skating on ice",
+"jogging through a park",
+"sprinting a short distance",
+"lifting weights",
+"stretching muscles",
+"exercising at the gym",
+"exercising demons",
+"training for a race",
+"training for the apocalypse",
+"meditating quietly",
+"meditating loudly",
+"relaxing on a couch",
+"sleeping through the night",
+"dreaming about flying",
+"thinking about a problem",
+"planning a trip",
+"scheduling a meeting",
+"budgeting monthly expenses",
+"saving money",
+"spending cash",
+"investing in stocks",
+"trading shares",
+"selling products",
+"buying groceries",
+"negotiating a deal",
+"bargaining for a price",
+"marketing a product",
+"advertising a service",
+"promoting an event",
+"branding a company",
+"branding a horse",
+"networking with professionals",
+"networking with amateur pig hunters",
+"meeting a client's best friend",
+"greeting uninvited guests",
+"hosting a pool party",
+"entertaining friends with benefits",
+"celebrating a Jehovah’s Witness Birthday",
+"laughing at a small joke",
+"crying during a made-for-TV movie",
+"smiling at a stranger",
+"talking to a frenemy",
+"chatting online",
+"messaging a coworker",
+"calling a cousin",
+"emailing a covert report",
+"emailing the Epstein files",
+"texting Your Mom",
+"whispering a known fact",
+"shouting across an opera",
+"arguing a useless point",
+"debating a politically inane issue",
+"explaining a dirt cheap concept",
+"teaching a map reading class",
+"learning a karate skill",
+"studying for a volleyball exam",
+"practicing monogamy",
+"rehearsing a funeral script",
+"memorizing oedipal lines",
+"reviewing notes from Banksy",
+"testing your knowledge",
+"grading students' assignments",
+"researching a history topic",
+"analyzing too much data",
+"evaluating last options",
+"comparing apples",
+"calculating PI",
+"measuring potatoes",
+"weighing mangos",
+"counting coin purses",
+"estimating costs",
+"guessing an answer",
+"predicting stock outcomes",
+"observing strangers",
+"watching a donkey show",
+"listening to punk music",
+"hearing that small still voice",
+"noticing blood stains",
+"discovering Canada",
+"exploring an underwater cave",
+"investigating a suitcase",
+"experimenting with toxic chemicals",
+"testing a shaky hypothesis",
+"building a model floral arrangement",
+"creating AI artwork",
+"inventing a gadget",
+"designing a smartphone logo",
+"developing Tesla software",
+"improving performance enhancing drugs",
+"enhancing facial features",
+"modifying a design",
+"customizing settings",
+"upgrading a hardware store",
+"installing anti-protective software",
+"configuring a SCUBA system",
+"setting profile preferences",
+"adjusting internet controls",
+"calibrating equipment",
+"aligning components",
+"connecting cables",
+"linking accounts",
+"pairing devices",
+"syncing data",
+"sharing files",
+"sharing feelings",
+"uploading photos",
+"downloading Linux",
+"backing up data",
+"restoring files",
+"deleting emails",
+"removing clutter",
+"clearing space",
+"resetting a device",
+"restarting a computer",
+"launching an app",
+"closing a program",
+"opening a file",
+"unlocking a door",
+"locking a gate",
+"securing valuables",
+"protecting data",
+"guarding a building",
+"defending a position",
+"attacking a target",
+"competing in a game",
+"racing a car",
+"winning a match",
+"losing a game",
+"scoring a goal",
+"cheering a team",
+"coaching players",
+"refereeing a match",
+"training athletes",
+"practicing drills",
+"stretching before exercises",
+"balancing on a beam",
+"juggling bowling balls",
+"tossing a coin",
+"catching a ball",
+"throwing a punch",
+"kicking a tumbleweed",
+"punching an old bag",
+"blocking a kick",
+"dodging dodgeballs",
+"rolling uphill",
+"crawling under a table",
+"sliding down a hill",
+"gliding across ice",
+"floating on water",
+"diving into a pool",
+"snorkeling in a reef",
+"fishing in a lake",
+"hunting for elk",
+"gathering berries",
+"harvesting crops",
+"planting seeds",
+"watering plants",
+"fertilizing soil",
+"landscaping a tulip garden",
+"trimming the bushes",
+"pruning branches",
+"Mowing the lawn",
+"raking leaves",
+"shoveling snow",
+"digging a hole diggy diggy hole",
+"filling an AWS bucket",
+"leveling gravel",
+"paving a parkway",
+"laying gold bricks",
+"stacking boxes",
+"loading a truck",
+"unloading cargo",
+"packing a suitcase",
+"unpacking groceries",
+"shipping a package",
+"delivering an order",
+"transporting goods",
+"carrying a bag",
+"lifting a box",
+"dragging a chair",
+"pushing a cart",
+"holding a tool",
+"getting a grip",
+"releasing a grip",
+"dropping an item",
+"catching a free frisbee",
+"fastening a belt",
+"tying a knot into a pair of clogs",
+"untying the gordian knot",
+"wrapping an Easter gift",
+"unwrapping a Hanukkah present",
+"covering a picnic table in a public park",
+"uncovering a dish",
+"opening a box",
+"closing on a house",
+"sealing an envelope",
+"unsealing a crypt",
+"labeling a package",
+"tagging a product",
+"marking the spot",
+"signing a document",
+"stamping a form",
+"filing paperwork",
+"storing supplies",
+"archiving records",
+"retrieving files",
+"accessing a system",
+"browsing a catalog",
+"searching for answers",
+"finding a solution",
+"locating Area 51",
+"tracking progress",
+"monitoring activity",
+"recording data",
+"logging events",
+"reporting results",
+"summarizing information",
+"presenting findings",
+"demonstrating a technique",
+"showing results",
+"displaying artwork",
+"exhibiting items",
+"performing a routine",
+"entertaining an audience",
+"concluding a project",
+"taunting a hamster with a Napolean complex"
+	
+	
+];
+
+const Deathplace = [
+"Alabama",
+"Alaska",
+"Arizona",
+"Arkansas",
+"California",
+"Colorado",
+"Connecticut",
+"Delaware",
+"Florida",
+"Georgia",
+"Hawaii",
+"Idaho",
+"Illinois",
+"Indiana",
+"Iowa",
+"Kansas",
+"Kentucky",
+"Louisiana",
+"Maine",
+"Maryland",
+"Massachusetts",
+"Michigan",
+"Minnesota",
+"Mississippi",
+"Missouri",
+"Montana",
+"Nebraska",
+"Nevada",
+"New Hampshire",
+"New Jersey",
+"New Mexico",
+"New York",
+"North Carolina",
+"North Dakota",
+"Ohio",
+"Oklahoma",
+"Oregon",
+"Pennsylvania",
+"Rhode Island",
+"South Carolina",
+"South Dakota",
+"Tennessee",
+"Texas",
+"Utah",
+"Vermont",
+"Virginia",
+"Washington",
+"West Virginia",
+"Wisconsin",
+"Wyoming",
+
+"Afghanistan",
+"Albania",
+"Algeria",
+"Andorra",
+"Angola",
+"Antigua and Barbuda",
+"Argentina",
+"Armenia",
+"Australia",
+"Austria",
+"Azerbaijan",
+"Bahamas",
+"Bahrain",
+"Bangladesh",
+"Barbados",
+"Belarus",
+"Belgium",
+"Belize",
+"Benin",
+"Bhutan",
+"Bolivia",
+"Bosnia and Herzegovina",
+"Botswana",
+"Brazil",
+"Brunei",
+"Bulgaria",
+"Burkina Faso",
+"Burundi",
+"Cabo Verde",
+"Cambodia",
+"Cameroon",
+"Canada",
+"Central African Republic",
+"Chad",
+"Chile",
+"China",
+"Colombia",
+"Comoros",
+"Congo (Congo-Brazzaville)",
+"Costa Rica",
+"Croatia",
+"Cuba",
+"Cyprus",
+"Czechia (Czech Republic)",
+"Democratic Republic of the Congo",
+"Denmark",
+"Djibouti",
+"Dominica",
+"Dominican Republic",
+"Ecuador",
+"Egypt",
+"El Salvador",
+"Equatorial Guinea",
+"Eritrea",
+"Estonia",
+"Eswatini (fmr. Swaziland)",
+"Ethiopia",
+"Fiji",
+"Finland",
+"France",
+"Gabon",
+"Gambia",
+"Germany",
+"Ghana",
+"Greece",
+"Grenada",
+"Guatemala",
+"Guinea",
+"Guinea-Bissau",
+"Guyana",
+"Haiti",
+"Holy See",
+"Honduras",
+"Hungary",
+"Iceland",
+"India",
+"Indonesia",
+"Iran",
+"Iraq",
+"Ireland",
+"Israel",
+"Italy",
+"Jamaica",
+"Japan",
+"Jordan",
+"Kazakhstan",
+"Kenya",
+"Kiribati",
+"Kuwait",
+"Kyrgyzstan",
+"Laos",
+"Latvia",
+"Lebanon",
+"Lesotho",
+"Liberia",
+"Libya",
+"Liechtenstein",
+"Lithuania",
+"Luxembourg",
+"Madagascar",
+"Malawi",
+"Malaysia",
+"Maldives",
+"Mali",
+"Malta",
+"Marshall Islands",
+"Mauritania",
+"Mauritius",
+"Mexico",
+"Micronesia",
+"Moldova",
+"Monaco",
+"Mongolia",
+"Montenegro",
+"Morocco",
+"Mozambique",
+"Myanmar (formerly Burma)",
+"Namibia",
+"Nauru",
+"Nepal",
+"Netherlands",
+"New Zealand",
+"Nicaragua",
+"Niger",
+"Nigeria",
+"North Korea",
+"North Macedonia",
+"Norway",
+"Oman",
+"Pakistan",
+"Palau",
+"Palestine State",
+"Panama",
+"Papua New Guinea",
+"Paraguay",
+"Peru",
+"Philippines",
+"Poland",
+"Portugal",
+"Qatar",
+"Romania",
+"Russia",
+"Rwanda",
+"Saint Kitts and Nevis",
+"Saint Lucia",
+"Saint Vincent and the Grenadines",
+"Samoa",
+"San Marino",
+"Sao Tome and Principe",
+"Saudi Arabia",
+"Senegal",
+"Serbia",
+"Seychelles",
+"Sierra Leone",
+"Singapore",
+"Slovakia",
+"Slovenia",
+"Solomon Islands",
+"Somalia",
+"South Africa",
+"South Korea",
+"South Sudan",
+"Spain",
+"Sri Lanka",
+"Sudan",
+"Suriname",
+"Sweden",
+"Switzerland",
+"Syria",
+"Tajikistan",
+"Tanzania",
+"Thailand",
+"Timor-Leste",
+"Togo",
+"Tonga",
+"Trinidad and Tobago",
+"Tunisia",
+"Turkey",
+"Turkmenistan",
+"Tuvalu",
+"Uganda",
+"Ukraine",
+"United Arab Emirates",
+"United Kingdom",
+"United States of America",
+"Uruguay",
+"Uzbekistan",
+"Vanuatu",
+"Venezuela",
+"Vietnam",
+"Yemen",
+"Zambia",
+"Zimbabwe",
+
+"Amsterdam",
+"Andorra la Vella",
+"Ankara",
+"Athens",
+"Auckland",
+"Austin",
+"Adelaide",
+"Alexandria",
+"Abu Dhabi",
+"Anchorage",
+"Antwerp",
+"Berlin",
+"Bangkok",
+"Boston",
+"Brussels",
+"Barcelona",
+"Budapest",
+"Birmingham",
+"Beijing",
+"Bucharest",
+"Brisbane",
+"Chicago",
+"Cairo",
+"Copenhagen",
+"Calgary",
+"Casablanca",
+"Columbus",
+"Caracas",
+"Canberra",
+"Chennai",
+"Cape Town",
+"Dubai",
+"Dublin",
+"Dallas",
+"Detroit",
+"Doha",
+"Damascus",
+"Durban",
+"Dresden",
+"Dhaka",
+"Dakar",
+"Edinburgh",
+"Edmonton",
+"Eindhoven",
+"Essen",
+"Erbil",
+"Entebbe",
+"Eugene",
+"El Paso",
+"Exeter",
+"Evansville",
+"Florence",
+"Frankfurt",
+"Fresno",
+"Faisalabad",
+"Fort Worth",
+"Flint",
+"Fargo",
+"Fortaleza",
+"Geneva",
+"Glasgow",
+"Guangzhou",
+"Gothenburg",
+"Guatemala City",
+"Grand Rapids",
+"Giza",
+"Gaborone",
+"Galway",
+"Greenville",
+"Houston",
+"Helsinki",
+"Hamburg",
+"Hanoi",
+"Honolulu",
+"Hyderabad",
+"Havana",
+"Hiroshima",
+"Hartford",
+"Hobart",
+"Istanbul",
+"Islamabad",
+"Indianapolis",
+"Incheon",
+"Izmir",
+"Ibadan",
+"Irvine",
+"Irkutsk",
+"Innsbruck",
+"Isfahan",
+"Jakarta",
+"Johannesburg",
+"Jerusalem",
+"Jeddah",
+"Jacksonville",
+"Jaipur",
+"Juneau",
+"Jersey City",
+"Jilin",
+"Juba",
+"Kyoto",
+"Kuala Lumpur",
+"Karachi",
+"Kyiv",
+"Kolkata",
+"Kansas City",
+"Kigali",
+"Krakow",
+"Kuwait City",
+"Kampala",
+"London",
+"Los Angeles",
+"Lisbon",
+"Lagos",
+"Lima",
+"Lyon",
+"Leeds",
+"Luxembourg",
+"Las Vegas",
+"Lahore",
+"Madrid",
+"Melbourne",
+"Moscow",
+"Montreal",
+"Munich",
+"Manila",
+"Miami",
+"Milan",
+"Memphis",
+"Marseille",
+"Mexico City",
+"New York",
+"Nairobi",
+"Naples",
+"New Delhi",
+"Nashville",
+"New Orleans",
+"Nagoya",
+"Nuremberg",
+"Norfolk",
+"Bratislava",
+"Bern",
+"Ljubljana",
+"Minsk",
+"Monaco",
+"Nice",
+"Oslo",
+"Palermo",
+"Paris",
+"Porto",
+"Prague",
+"Reykjavik",
+"Riga",
+"Rome",
+"Rotterdam",
+"Saint Petersburg",
+"Salzburg",
+"Sarajevo",
+"Seville",
+"Sofia",
+"Stockholm",
+"Stuttgart",
+"Tallinn",
+"Tbilisi",
+"Thessaloniki",
+"Tirana",
+"Turin",
+"Valencia",
+"Valletta",
+"Vienna",
+"Vilnius",
+"Warsaw",
+"Zagreb",
+"Zurich",
+"Ottawa",
+"Orlando",
+"Osaka",
+"Oxford",
+"Omaha",
+"Oakland",
+"Odessa",
+"Oklahoma City",
+"Perth",
+"Philadelphia",
+"Phoenix",
+"Portland",
+"Pittsburgh",
+"Panama City",
+"Pretoria",
+"Port of Spain",
+"Quito",
+"Quebec City",
+"Qingdao",
+"Quanzhou",
+"Queretaro",
+"Qom",
+"Qena",
+"Qazvin",
+"Quetta",
+"Queenstown",
+"Rio de Janeiro",
+"Riyadh",
+"Raleigh",
+"Richmond",
+"Rabat",
+"Reno",
+"Sydney",
+"Seoul",
+"San Francisco",
+"Seattle",
+"Santiago",
+"Sacramento",
+"San Diego",
+"Tokyo",
+"Toronto",
+"Taipei",
+"Tehran",
+"Tampa",
+"Tunis",
+"Tucson",
+"Venice",
+"Vancouver",
+"Verona",
+"Victoria",
+"Vladivostok",
+"Varanasi",
+"Washington",
+"Wellington",
+"Winnipeg",
+"Wuhan",
+"Wroclaw",
+"Windsor",
+"Wichita",
+"Wiesbaden",
+"Wuxi",
+"Xian",
+"Xiamen",
+"Xining",
+"Xuzhou",
+"Xalapa",
+"Xiangyang",
+"Xingtai",
+"Xinxiang",
+"Xichang",
+"Xinyang",
+"Yokohama",
+"Yangon",
+"Yaounde",
+"Yerevan",
+"Yekaterinburg",
+"Yinchuan",
+"Yantai",
+"Yuma",
+"York",
+"Yogyakarta",
+"Zanzibar",
+"Zaragoza",
+"Zibo",
+"Zhengzhou",
+"Zanzibar City",
+"Zaria",
+"Zlin",
+"Zanesville",
+
+"a lot behind a gas station",
+"a family picnic",
+"a coupon seminar",
+"a haunted food court",
+"the world's worst carnival",
+"a flooded basement",
+"a broken vending machine",
+"an office birthday party",
+"a suspiciously quiet diner",
+"a collapsing gazebo",
+"the edge of a parking lot sinkhole",
+"an awkward first date",
+"an abandoned ice cream truck",
+"a parade",
+"a cursed wedding reception",
+"a church potluck",
+"a collapsing bounce house",
+"a petting zoo gone wrong",
+"a banner that says GRAND OPENING"
+
+];
+
+const fortuneTemplates = [
+    "While {activity} in {place}, you unexpectedly become {death}.",
+    "You never leave {place}. Your fate: {death}, brought on by {activity}.",
+    "It is during {activity} in {place} that you are finally {death}.",
+    "Your journey ends in {place}, where {activity} results in you being {death}.",
+    "A strange turn of events in {place}: {activity} leads directly to being {death}.",
+    "In a twist of fate, {activity} in {place} causes you to be {death}.",
+    "You are warned: avoid {activity} in {place}, or you will be {death}.",
+    "Your last memory: {activity} in {place}, just before being {death}.",
+    "Everything goes wrong in {place}, where {activity} leaves you {death}.",
+    "The end comes swiftly: {activity} in {place}, then you are {death}.",
+    "You tempt fate by {activity} in {place}, and soon become {death}.",
+    "No one expected it; but {activity} in {place} results in you being {death}.",
+    "Your fate catches up with you in {place} while {activity}: {death}.",
+    "One moment you're {activity} in {place}; the next you are {death}.",
+    "It all begins with {activity} in {place} and ends with being {death}.",
+    "The warning signs appear: While {activity} in {place}, just before you are {death}.",
+    "You meet your fate in {place}, after {activity} leaves you {death}.",
+    "A bizarre accident in {place}: {activity} turns into being {death}.",
+    "You should have avoided {place}; {activity} there leads to being {death}.",
+    "In {place}, {activity} becomes your undoing, ending in being {death}.",
+    "Fate finds you {activity} in {place}, where you are soon {death}.",
+    "Your story concludes in {place}: {activity}, followed by {death}.",
+    "A chilling outcome awaits: {activity} in {place} ends with being {death}.",
+    "The moment arrives in {place}, where {activity} results in being {death}.",
+    "There is no escape. In {place}, {activity} leads to being {death}.",
+    "An unfortunate chain of events: {activity} in {place}, then being {death}.",
+    "Your luck runs out in {place} while {activity}, ending in being {death}.",
+    "All it takes is {activity} in {place}, and you are {death}.",
+    "You meet a strange end in {place}, where {activity} causes you to be {death}.",
+    "You will be {death} while {activity} in {place}.",
+    "In {place}, you meet your end while {activity}. Cause of death: {death}.",
+    "Your final mistake happens in {place}, where {activity} leads to being {death}.",
+    "The cards foresee a grim scene: {activity} in {place}, followed by being {death}.",
+    "All signs point to {place}, where you will be {death} while {activity}.",
+    "A dreadful vision appears: while {activity} in {place}, you are {death}.",
+    "It ends badly in {place}. You are {death} in the middle of {activity}.",
+    "Your absurd fate unfolds in {place}: first {activity}, then being {death}.",
+    "Beware {place}. That is where {activity} finally gets you {death}.",
+    "The prophecy is clear. In {place}, you will be {death} while {activity}."
+];
+
+function randomPick(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickUnique(arr, count){
+    const copy = [...arr];
+    const chosen = [];
+
+    for(let i = 0; i < count && copy.length > 0; i++){
+        const index = Math.floor(Math.random() * copy.length);
+        chosen.push(copy.splice(index, 1)[0]);
+    }
+
+    return chosen;
+}
+
+function generateFortune(){
+    const template = randomPick(fortuneTemplates);
+    const death = randomPick(Deathnote);
+    const activity = randomPick(Activity);
+    const place = randomPick(Deathplace);
+
+    return template
+        .replace("{death}", death)
+        .replace("{activity}", activity)
+        .replace("{place}", place);
+}
+
+function getDrawnCards(count){
+    const selectedCards = pickUnique(deck, count);
+
+    return selectedCards.map(card => {
+        const reversed = reversalsEnabled ? Math.random() < 0.5 : false;
+
+        return {
+            ...card,
+            reversed,
+            meaning: reversed ? card.rev : card.up
+        };
+    });
+}
+
+function createCardElement(card, index){
+    const delay = index * 0.5;
+    const textDelay = delay + 0.9;
+
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.animationDelay = `${delay}s`;
+
+    div.innerHTML = `
+        <div class="card-inner">
+            <div class="card-face card-back" style="animation-delay:${delay}s;">
+                <img src="${cardBackImage}" alt="Card back"
+                     onerror="this.onerror=null;this.src='${imageFallback}';">
+            </div>
+            <div class="card-face card-front" style="animation-delay:${delay + 0.35}s;">
+                <img src="${card.img}" alt="${card.name}"
+                     onerror="this.onerror=null;this.src='${imageFallback}';">
+            </div>
+        </div>
+
+        <div class="name" style="animation-delay:${textDelay}s;">
+            ${card.name}
+        </div>
+
+        <div class="meaning" style="animation-delay:${textDelay}s;">
+            ${card.meaning}
+        </div>
+    `;
+
+    return div;
+}
+
+function drawSpread(type){
+    if(isDrawing) return;
+
+    lastSpreadType = type;
+    isDrawing = true;
+
+    const spread = document.getElementById("spread");
+    const fortuneDisplay = document.getElementById("fortuneDisplay");
+
+    if(fortuneTimer){
+        clearTimeout(fortuneTimer);
+        fortuneTimer = null;
+    }
+
+    spread.innerHTML = "";
+    fortuneDisplay.innerText = "Consulting the void...";
+
+    const cardCount = type === "single" ? 1 : 3;
+    const drawnCards = getDrawnCards(cardCount);
+
+    drawnCards.forEach((card, index) => {
+        spread.appendChild(createCardElement(card, index));
+    });
+
+    const totalDelay = (cardCount - 1) * 500 + 1200;
+
+    fortuneTimer = setTimeout(() => {
+        fortuneDisplay.innerText = generateFortune();
+        isDrawing = false;
+        fortuneTimer = null;
+    }, totalDelay);
+}
+
+function drawAgain(){
+    if(!lastSpreadType || isDrawing) return;
+    drawSpread(lastSpreadType);
+}
+
+function resetReading(){
+    if(fortuneTimer){
+        clearTimeout(fortuneTimer);
+        fortuneTimer = null;
+    }
+
+    isDrawing = false;
+    lastSpreadType = null;
+
+    document.getElementById("spread").innerHTML = "";
+    document.getElementById("fortuneDisplay").innerText = "Press a button and tempt fate.";
+}
+</script>
+
+</body>
+</html>
